@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技能说明 · 花边纹样等比重排</title>
+<meta name="description" content="花边纹样等比重排（ai-pattern-rearrange）能做什么、怎么跑、效果如何。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">花边纹样等比重排 <span>· 文档站</span></div>
+    <nav class="pages">
+      <a href="index.html">隐私政策</a>
+      <a href="evaluation.html">评测报告</a>
+      <a class="active" href="skills.html">技能说明</a>
+      <a href="https://github.com/QQ201010/ai-pattern-and-psd" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>技能说明</h1>
+    <p class="lead">把一张带边框的重复花纹 AI 图稿，按新尺寸重建出一份新的可编辑 <code>.ai</code>：花边、珠子、花型保持原始尺寸，不放大、不挤压、不重排。顺带支持把 JPG/PNG 转成 Illustrator 兼容的 <code>.ai</code>。</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>花纹不缩放</h3>
+        <p>复用源文件的平铺图案与内圈图形，只改画板与矩形尺寸，所以新尺寸永远是原图的“裁切”，不是“重排”。</p>
+      </div>
+      <div class="card">
+        <h3>珠子串逐条重排</h3>
+        <p>四条直边按整数颗珠子重新落位，四个角沿用源图自己的角部纹样组，不会出现“拼接感”。</p>
+      </div>
+      <div class="card">
+        <h3>可编辑 .ai</h3>
+        <p>输出是 PDF 兼容的 <code>.ai</code>，Illustrator 打开后在“图层/路径”层面可继续编辑，不是一张贴图。</p>
+      </div>
+      <div class="card">
+        <h3>本地跑，不联网</h3>
+        <p>纯 Python + 本地依赖，素材不出本机；批量尺寸一次跑完。</p>
+      </div>
+    </div>
+
+    <h2>怎么跑</h2>
+    <p>单个尺寸（毫米）：</p>
+<pre><code>python scripts/build_frame_ai.py \
+  --source "design.ai" \
+  --out    "design 60x140.ai" \
+  --width-mm 600 --height-mm 1400</code></pre>
+
+    <p>批量出多个尺寸（厘米，<code>WxH</code> 或 <code>W*H</code>）：</p>
+<pre><code>python scripts/batch_build.py \
+  --source "design.ai" --outdir "out" \
+  --name-prefix "FT-Z01-沐初" \
+  --sizes "60x140,65x120,70x70"</code></pre>
+
+    <p>JPG/PNG 转 AI（嵌入位图版 + 矢量描摹版）：</p>
+<pre><code>python scripts/image_to_ai.py \
+  --input "photo.jpg" --out "photo.ai" \
+  --width-mm 1800 --height-mm 1400 --ppi 300 --mode both</code></pre>
+
+    <h2>效果（真实运行产物）</h2>
+
+    <figure>
+      <img src="https://raw.githubusercontent.com/QQ201010/ai-pattern-and-psd/main/docs/img/jpg-to-ai.png" alt="JPG 转 AI 对比：原始 JPG、嵌入位图版、矢量描摹版">
+      <figcaption>JPG → AI 的三版对比：嵌入位图版保留原像素，矢量描摹版放大不掉线但纹理被简化。</figcaption>
+    </figure>
+
+    <h2>验收方法</h2>
+    <ol>
+      <li>画板尺寸等于要求的尺寸（误差 &lt; 0.5 pt）；</li>
+      <li>用 pypdfium2 渲染，确认四条边都有黑色外框线、边缘有珠子串、内部是浅底花纹；</li>
+      <li><b>源尺寸自测</b>：按源文件原始尺寸重建一份，与源图渲染比对，平均灰度差 ≈ 3–5 个灰度级为合格；20+ 说明图层栈或珠子串写错了，此时不要相信其它尺寸；</li>
+      <li>取一个角与源图 1:1 对照，花型、珠子、内圈浅花、极细线要一一对齐。</li>
+    </ol>
+
+    <h2>已知限制</h2>
+    <ul>
+      <li>直边矩形相框 + 重复碎花模板最稳；波浪、扇贝、异形曲边边框走 <code>build_wave_ai.py</code>，且该路线不提供“不变形”保证；</li>
+      <li>需要目标机器装好 <code>pikepdf</code>、<code>pypdfium2</code>、<code>Pillow</code>、<code>NumPy</code>（JPG→AI 另需 <code>reportlab</code>、<code>vtracer</code>）；</li>
+      <li>不主动扫描下载、桌面等目录，源图需要你提供；</li>
+      <li>源文件不会被改动，所有结果写到新路径。</li>
+    </ul>
+
+    <div class="note">完整源码、安装步骤、逐条技术细节见 <a href="https://github.com/QQ201010/ai-pattern-and-psd" target="_blank" rel="noopener">GitHub 仓库 ai-pattern-and-psd</a>（MIT 许可）。仓库里同时包含 <code>jpg-to-psd</code>（JPG 拆成可编辑多层 PSD）技能。</div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>© 2026 花边纹样等比重排</span>
+    <span>·</span>
+    <a href="index.html">隐私政策</a>
+    <a href="evaluation.html">评测报告</a>
+    <a href="skills.html">技能说明</a>
+  </div>
+</footer>
+</body>
+</html>
