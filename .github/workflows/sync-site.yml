@@ -1,0 +1,24 @@
+name: sync-site
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-site.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download bundle
+        run: curl -fL --retry 3 --retry-delay 3 -o /tmp/site.zip "https://aka.doubaocdn.com/s/YA9jhIBw5U"
+      - name: Unpack
+        run: unzip -o -q /tmp/site.zip -d . && ls -la
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "docs: 整理为文档站" || echo "nothing to commit"
+          git push
